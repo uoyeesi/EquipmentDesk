@@ -1,13 +1,20 @@
-﻿@model EquipmentDesk.Web.Models.DetailsViewModel
+﻿@using EquipmentDesk.Core
+@model EquipmentDesk.Web.Models.DetailsViewModel
 @{
     var item = Model.Item;
     var loan = item.CurrentLoan;
     ViewData["Title"] = item.Name;
+    var dueBackHasError = ViewData.ModelState.TryGetValue("Loan.DueBack", out var dueBackState) && dueBackState.Errors.Count > 0;
 }
 
 <p class="crumb"><a asp-action="Index">Equipment</a></p>
-<h1>@item.Name</h1>
-<p class="state"><span class="status status-@(Show.StatusKey(item, Model.Today))">@Show.Status(item, Model.Today)</span></p>
+<div class="page-head">
+    <div>
+        <h1>@item.Name</h1>
+        <p class="state"><span class="status status-@(Show.StatusKey(item, Model.Today))">@Show.Status(item, Model.Today)</span></p>
+    </div>
+    <a class="button quiet" asp-action="Edit" asp-route-id="@item.Id">Edit details</a>
+</div>
 
 <div class="panel">
     <dl class="facts">
@@ -21,6 +28,49 @@
         <div><dt>Notes</dt><dd>@(item.Notes == "" ? "None" : item.Notes)</dd></div>
     </dl>
 </div>
+
+@if (item.Status == ItemStatus.Available)
+{
+    <h2>Check it out</h2>
+    <div class="panel">
+        <form class="checkout" method="post" asp-action="CheckOut" asp-route-id="@item.Id">
+            <div class="field">
+                <label asp-for="Loan.Team">Who is borrowing it</label>
+                <select asp-for="Loan.Team" asp-items="new SelectList(Catalog.Teams)" aria-describedby="Loan_Team-error">
+                    <option value="">Choose a team</option>
+                </select>
+                <span asp-validation-for="Loan.Team" id="Loan_Team-error"></span>
+            </div>
+            <div class="field">
+                <label for="Loan_DueBack">Due back</label>
+                <input type="date" id="Loan_DueBack" name="Loan.DueBack" value="@(Model.Loan.DueBack?.ToString("yyyy-MM-dd"))" class="@(dueBackHasError ? "input-validation-error" : null)" aria-describedby="Loan_DueBack-error" />
+                <span asp-validation-for="Loan.DueBack" id="Loan_DueBack-error"></span>
+            </div>
+            <div class="go"><button type="submit" class="button">Check out</button></div>
+        </form>
+    </div>
+    <div class="actions">
+        <form method="post" asp-action="SendForRepair" asp-route-id="@item.Id">
+            <button type="submit" class="button quiet">Send for repair</button>
+        </form>
+    </div>
+}
+else if (item.Status == ItemStatus.OnLoan)
+{
+    <div class="actions">
+        <form method="post" asp-action="Return" asp-route-id="@item.Id">
+            <button type="submit" class="button">Mark as returned</button>
+        </form>
+    </div>
+}
+else
+{
+    <div class="actions">
+        <form method="post" asp-action="Repaired" asp-route-id="@item.Id">
+            <button type="submit" class="button">Back in service</button>
+        </form>
+    </div>
+}
 
 <h2>Loan history</h2>
 @if (item.Loans.Count == 0)

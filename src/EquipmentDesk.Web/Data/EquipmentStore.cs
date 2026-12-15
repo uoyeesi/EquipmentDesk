@@ -47,4 +47,15 @@ public class EquipmentStore
             .Include(i => i.Loans)
             .FirstOrDefaultAsync(i => i.Id == id);
     }
+    public async Task AddAsync(Item item)
+    {
+        _db.Items.Add(item);
+        await _db.SaveChangesAsync();
+    }
+
+    /// <summary>Saves the changes made to items that were loaded with FindAsync.</summary>
+    public async Task SaveAsync()
+    {
+        await _db.SaveChangesAsync();
+    }
 }

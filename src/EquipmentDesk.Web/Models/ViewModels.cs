@@ -27,4 +27,7 @@ public class DetailsViewModel
 {
     public required DateOnly Today { get; init; }
     public required Item Item { get; init; }
+
+    /// <summary>The check-out form: empty at first, or what was typed when it had a problem.</summary>
+    public required LoanForm Loan { get; init; }
 }

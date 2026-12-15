@@ -1,0 +1,57 @@
+﻿@using EquipmentDesk.Core
+@model EquipmentDesk.Web.Models.ItemFormViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add equipment" : "Edit details";
+    var problems = ViewData.ModelState.ErrorCount;
+}
+
+<p class="crumb"><a asp-action="Index">Equipment</a></p>
+<h1>@(Model.IsNew ? "Add equipment" : "Edit details")</h1>
+@if (problems > 0)
+{
+    <p class="lead" role="alert">Nothing was saved. @(problems == 1 ? "Fix the marked field" : "Fix the marked fields") and try again.</p>
+}
+else
+{
+    <p class="lead">@(Model.IsNew ? "A new item starts out available." : "Changing these details does not affect its loans.")</p>
+}
+
+<div class="panel">
+    <form class="form" method="post">
+        <div class="field">
+            <label asp-for="Name">Name</label>
+            <input asp-for="Name" type="text" maxlength="60" autocomplete="off" aria-describedby="Name-error" />
+            <span asp-validation-for="Name" id="Name-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Category">Category</label>
+            <select asp-for="Category" asp-items="new SelectList(Catalog.Categories)" aria-describedby="Category-error">
+                <option value="">Choose a category</option>
+            </select>
+            <span asp-validation-for="Category" id="Category-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Location">Kept in</label>
+            <span class="hint" id="Location-hint">The room or place where it is stored.</span>
+            <input asp-for="Location" type="text" maxlength="60" autocomplete="off" aria-describedby="Location-hint Location-error" />
+            <span asp-validation-for="Location" id="Location-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Notes">Notes</label>
+            <span class="hint" id="Notes-hint">Optional. Up to 200 characters.</span>
+            <textarea asp-for="Notes" rows="3" maxlength="200" aria-describedby="Notes-hint Notes-error"></textarea>
+            <span asp-validation-for="Notes" id="Notes-error"></span>
+        </div>
+        <div class="actions">
+            <button type="submit" class="button">@(Model.IsNew ? "Add equipment" : "Save changes")</button>
+            @if (Model.IsNew)
+            {
+                <a class="button quiet" asp-action="Index">Cancel</a>
+            }
+            else
+            {
+                <a class="button quiet" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+            }
+        </div>
+    </form>
+</div>

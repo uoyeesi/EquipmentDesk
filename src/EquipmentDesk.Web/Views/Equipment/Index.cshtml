@@ -13,8 +13,13 @@
         : $"Showing {Model.Items.Count} of {Model.Total} items.";
 }
 
-<h1>Equipment</h1>
-<p class="lead">@summary</p>
+<div class="page-head">
+    <div>
+        <h1>Equipment</h1>
+        <p class="lead">@summary</p>
+    </div>
+    <a class="button" asp-action="Create">Add equipment</a>
+</div>
 
 <ul class="filters">
     <li><a asp-action="Index" aria-current="@(Model.Status == "" ? "true" : null)">All</a></li>
