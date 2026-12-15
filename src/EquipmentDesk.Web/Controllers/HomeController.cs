@@ -1,19 +1,42 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
+using EquipmentDesk.Core;
+using EquipmentDesk.Web.Data;
 using EquipmentDesk.Web.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EquipmentDesk.Web.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly EquipmentStore _store;
+
+    public HomeController(EquipmentStore store)
     {
-        return View();
+        _store = store;
     }
 
-    public IActionResult Privacy()
+    // The dashboard: a count per status, and what is due back next.
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var today = _store.Today;
+        var items = await _store.AllAsync();
+
+        var model = new DashboardViewModel
+        {
+            Today = today,
+            Total = items.Count,
+            Available = items.Count(i => i.Status == ItemStatus.Available),
+            OnLoan = items.Count(i => i.Status == ItemStatus.OnLoan),
+            Overdue = items.Count(i => i.IsOverdue(today)),
+            InRepair = items.Count(i => i.Status == ItemStatus.InRepair),
+            DueNext = items
+                .Where(i => i.CurrentLoan is not null)
+                .OrderBy(i => i.CurrentLoan!.DueBack)
+                .ThenBy(i => i.Name)
+                .Take(5)
+                .ToList(),
+        };
+        return View(model);
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

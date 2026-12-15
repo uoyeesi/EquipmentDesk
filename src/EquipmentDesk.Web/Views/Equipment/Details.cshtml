@@ -1,0 +1,50 @@
+﻿@model EquipmentDesk.Web.Models.DetailsViewModel
+@{
+    var item = Model.Item;
+    var loan = item.CurrentLoan;
+    ViewData["Title"] = item.Name;
+}
+
+<p class="crumb"><a asp-action="Index">Equipment</a></p>
+<h1>@item.Name</h1>
+<p class="state"><span class="status status-@(Show.StatusKey(item, Model.Today))">@Show.Status(item, Model.Today)</span></p>
+
+<div class="panel">
+    <dl class="facts">
+        <div><dt>Category</dt><dd>@item.Category</dd></div>
+        <div><dt>Kept in</dt><dd>@item.Location</dd></div>
+        @if (loan is not null)
+        {
+            <div><dt>On loan to</dt><dd>@loan.Team</dd></div>
+            <div><dt>Due back</dt><dd>@Show.Date(loan.DueBack), @Show.Due(loan.DueBack, Model.Today)</dd></div>
+        }
+        <div><dt>Notes</dt><dd>@(item.Notes == "" ? "None" : item.Notes)</dd></div>
+    </dl>
+</div>
+
+<h2>Loan history</h2>
+@if (item.Loans.Count == 0)
+{
+    <div class="panel empty"><p>This item has never been lent out.</p></div>
+}
+else
+{
+    <div class="panel">
+        <table class="data wide">
+            <thead>
+                <tr><th>Borrowed by</th><th>Out</th><th>Due back</th><th>Returned</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var past in item.Loans.OrderByDescending(l => l.OutOn).ThenByDescending(l => l.Id))
+                {
+                    <tr>
+                        <td>@past.Team</td>
+                        <td>@Show.Date(past.OutOn)</td>
+                        <td>@Show.Date(past.DueBack)</td>
+                        <td>@(past.BackOn.HasValue ? Show.Date(past.BackOn.Value) : "Still out")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

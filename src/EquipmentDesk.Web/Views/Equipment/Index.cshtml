@@ -1,0 +1,59 @@
+﻿@model EquipmentDesk.Web.Models.EquipmentListViewModel
+@{
+    ViewData["Title"] = "Equipment";
+    var filters = new[]
+    {
+        new { Value = "Available", Label = "Available" },
+        new { Value = "OnLoan", Label = "On loan" },
+        new { Value = "Overdue", Label = "Overdue" },
+        new { Value = "InRepair", Label = "In repair" },
+    };
+    var summary = Model.Status == ""
+        ? $"Showing all {Model.Total} items."
+        : $"Showing {Model.Items.Count} of {Model.Total} items.";
+}
+
+<h1>Equipment</h1>
+<p class="lead">@summary</p>
+
+<ul class="filters">
+    <li><a asp-action="Index" aria-current="@(Model.Status == "" ? "true" : null)">All</a></li>
+    @foreach (var filter in filters)
+    {
+        <li><a asp-action="Index" asp-route-status="@filter.Value" aria-current="@(filter.Value == Model.Status ? "true" : null)">@filter.Label</a></li>
+    }
+</ul>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="panel empty"><p>Nothing matches that filter.</p></div>
+}
+else
+{
+    <div class="panel">
+        <table class="data wide">
+            <thead>
+                <tr><th>Item</th><th>Category</th><th>Kept in</th><th>Status</th><th>Due back</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    var loan = item.CurrentLoan;
+                    <tr>
+                        <td class="name"><a asp-action="Details" asp-route-id="@item.Id">@item.Name</a></td>
+                        <td>@item.Category</td>
+                        <td>@item.Location</td>
+                        <td><span class="status status-@(Show.StatusKey(item, Model.Today))">@Show.Status(item, Model.Today)</span></td>
+                        <td>
+                            @if (loan is not null)
+                            {
+                                <span>@Show.Date(loan.DueBack)</span>
+                                <span class="sub">@loan.Team</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

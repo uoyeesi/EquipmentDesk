@@ -1,8 +1,43 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model EquipmentDesk.Web.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<h1>Dashboard</h1>
+<p class="lead">@Model.Total pieces of equipment, and where each one stands today.</p>
+
+<ul class="counts">
+    <li><a class="count" asp-controller="Equipment" asp-action="Index" asp-route-status="Available"><span class="status status-available">Available</span><span class="count-number">@Model.Available</span></a></li>
+    <li><a class="count" asp-controller="Equipment" asp-action="Index" asp-route-status="OnLoan"><span class="status status-onloan">On loan</span><span class="count-number">@Model.OnLoan</span></a></li>
+    <li><a class="count" asp-controller="Equipment" asp-action="Index" asp-route-status="Overdue"><span class="status status-overdue">Overdue</span><span class="count-number">@Model.Overdue</span></a></li>
+    <li><a class="count" asp-controller="Equipment" asp-action="Index" asp-route-status="InRepair"><span class="status status-inrepair">In repair</span><span class="count-number">@Model.InRepair</span></a></li>
+</ul>
+<p class="note">An overdue item is still on loan, so it is counted in both.</p>
+
+<h2>Due back next</h2>
+@if (Model.DueNext.Count == 0)
+{
+    <div class="panel empty"><p>Nothing is on loan.</p></div>
+}
+else
+{
+    <div class="panel">
+        <table class="data wide">
+            <thead>
+                <tr><th>Item</th><th>On loan to</th><th>Due back</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.DueNext)
+                {
+                    var loan = item.CurrentLoan!;
+                    <tr>
+                        <td class="name"><a asp-controller="Equipment" asp-action="Details" asp-route-id="@item.Id">@item.Name</a></td>
+                        <td>@loan.Team</td>
+                        <td><span>@Show.Date(loan.DueBack)</span><span class="sub">@Show.Due(loan.DueBack, Model.Today)</span></td>
+                        <td><span class="status status-@(Show.StatusKey(item, Model.Today))">@Show.Status(item, Model.Today)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
