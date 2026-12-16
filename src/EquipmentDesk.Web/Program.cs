@@ -45,3 +45,9 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+// Lets the tests start the app. Top-level statements produce a Program class
+// that another project can only use if it is declared public.
+public partial class Program
+{
+}
