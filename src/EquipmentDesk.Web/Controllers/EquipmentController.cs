@@ -50,13 +50,18 @@ public class EquipmentController : Controller
         }
 
         var today = _store.Today;
-        return View("Form", new ItemFormViewModel { Shape = Catalog.DefaultShape });
+        return View(new DetailsViewModel
+        {
+            Today = today,
+            Item = item,
+            Loan = new LoanForm { DueBack = today.AddDays(7) },
+        });
     }
 
     // The empty form.
     public IActionResult Create()
     {
-        return View("Form", new ItemFormViewModel());
+        return View("Form", new ItemFormViewModel { Shape = Catalog.DefaultShape });
     }
 
     // The filled-in form. On a problem it is shown again and nothing is saved.

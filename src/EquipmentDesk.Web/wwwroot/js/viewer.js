@@ -7,7 +7,8 @@
  *   geometry   Mesh, box() and cyl(): turn parts into triangles and edge lines
  *   models     one function per picture, keyed by the same words the app stores
  *   viewer     the WebGL part: shaders, camera, drawing, mouse, touch and keys
- *   page       finds every <canvas data-shape="…"> and starts a viewer on it
+ *   page       finds every <canvas data-shape="…"> and starts a viewer on it,
+ *              and paints a small still picture into every <canvas data-thumb="…">
  *
  * Everything above the "viewer" marker is plain arithmetic. It also runs under
  * Node, which is how the models are tested.
@@ -347,9 +348,17 @@
     const START = { turn: -0.62, tilt: 0.36 };
     const FIELD_OF_VIEW = rad(28);
 
-    function Viewer(canvas) {
+    // options.still   draw only: no dragging, no keys, no turning by itself
+    // options.size    { width, height } in CSS pixels, for a canvas that is not on the page
+    // options.stand   false to leave out the round stand
+    // options.weight  how heavy the ink edges are (0.5 by default; less for small pictures)
+    function Viewer(canvas, options) {
         const self = this;
+        options = options || {};
         this.canvas = canvas;
+        this.size = options.size || null;
+        this.stand = options.stand !== false;
+        this.weight = options.weight || 0.5;
         this.turn = START.turn;
         this.tilt = START.tilt;
         this.touched = false;
@@ -369,6 +378,7 @@
 
         this.show(canvas.getAttribute('data-shape') || 'box');
         canvas.setAttribute('data-viewer', 'ready');
+        if (options.still) return;
 
         // Turning it: mouse, touch or pen.
         let last = null;
@@ -443,7 +453,7 @@
     Viewer.prototype.show = function (shape) {
         const gl = this.gl;
         if (!gl) return;
-        const mesh = buildOnStand(shape), b = bounds(mesh);
+        const mesh = this.stand ? buildOnStand(shape) : build(shape), b = bounds(mesh);
         this.centre = [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2];
         this.radius = reach(mesh, this.centre);
         this.faceCount = mesh.positions.length / 3;
@@ -471,7 +481,8 @@
         if (!gl) return;
 
         const scale = Math.min(root.devicePixelRatio || 1, 2);
-        const width = Math.max(1, Math.round(canvas.clientWidth * scale)), height = Math.max(1, Math.round(canvas.clientHeight * scale));
+        const cssWidth = this.size ? this.size.width : canvas.clientWidth, cssHeight = this.size ? this.size.height : canvas.clientHeight;
+        const width = Math.max(1, Math.round(cssWidth * scale)), height = Math.max(1, Math.round(cssHeight * scale));
         if (canvas.width !== width || canvas.height !== height) {
             canvas.width = width;
             canvas.height = height;
@@ -512,16 +523,43 @@
         gl.uniformMatrix4fv(gl.getUniformLocation(this.edges, 'uView'), false, view);
         gl.uniform3f(gl.getUniformLocation(this.edges, 'uInk'), 0.055, 0.07, 0.086);
         attribute(this.edges, 'aPosition', this.buffers.lines);
-        const nudge = gl.getUniformLocation(this.edges, 'uNudge'), step = 0.5 * scale;
+        const nudge = gl.getUniformLocation(this.edges, 'uNudge'), step = this.weight * scale;
         for (const offset of [[-step, -step], [step, -step], [-step, step], [step, step]]) {
             gl.uniform2f(nudge, offset[0] / width, offset[1] / height);
             gl.drawArrays(gl.LINES, 0, this.lineCount);
         }
     };
 
+    /* --------------------------------------------------------------- thumbnails
+       A list can have any number of small pictures, but a browser only allows a
+       handful of WebGL canvases on one page. So one hidden canvas draws each
+       model in turn, and the result is copied into an ordinary 2D canvas. */
+
+    function paintThumbnails(canvases) {
+        if (!canvases.length) return;
+        const stage = document.createElement('canvas');
+        const painter = new Viewer(stage, { still: true, stand: false, weight: 0.2, size: { width: 64, height: 48 } });
+        if (!painter.gl) {
+            canvases.forEach(function (canvas) { canvas.setAttribute('data-viewer', 'unsupported'); });
+            return;
+        }
+        canvases.forEach(function (canvas) {
+            painter.size = { width: canvas.clientWidth || 64, height: canvas.clientHeight || 48 };
+            painter.show(canvas.getAttribute('data-thumb') || 'box');
+            canvas.width = stage.width;
+            canvas.height = stage.height;
+            canvas.getContext('2d').drawImage(stage, 0, 0);
+            canvas.setAttribute('data-viewer', 'ready');
+        });
+
+        // Hand the WebGL canvas back now that the copies are made.
+        const release = painter.gl.getExtension('WEBGL_lose_context');
+        if (release) release.loseContext();
+    }
+
     /* -------------------------------------------------------------------- page */
 
-    const api = { MODELS: MODELS, TONES: TONES, Mesh: Mesh, box: box, cyl: cyl, rotate: rotate, bounds: bounds, reach: reach, build: build, buildOnStand: buildOnStand, Viewer: Viewer, viewers: [] };
+    const api = { MODELS: MODELS, TONES: TONES, Mesh: Mesh, box: box, cyl: cyl, rotate: rotate, bounds: bounds, reach: reach, build: build, buildOnStand: buildOnStand, Viewer: Viewer, paintThumbnails: paintThumbnails, viewers: [] };
 
     if (typeof document !== 'undefined') {
         const start = function () {
@@ -537,6 +575,7 @@
                     follow();
                 }
             });
+            paintThumbnails(Array.prototype.slice.call(document.querySelectorAll('canvas[data-thumb]')));
         };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
         else start();

@@ -42,6 +42,12 @@ else
     </div>
 }
 
+<h2>Demo data</h2>
+<p class="note">Everything here is made up, and the due dates are set from the day the data was created. Resetting starts again from today.</p>
+<form class="actions" method="post" asp-controller="Home" asp-action="Reset">
+    <button type="submit" class="button quiet">Reset the demo data</button>
+</form>
+
 @section Scripts {
     <script src="~/js/viewer.js" asp-append-version="true"></script>
 }
