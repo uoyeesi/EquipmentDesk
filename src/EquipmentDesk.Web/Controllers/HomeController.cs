@@ -38,6 +38,7 @@ public class HomeController : Controller
         };
         return View(model);
     }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Reset()
@@ -46,6 +47,14 @@ public class HomeController : Controller
         TempData["Notice"] = "The demo data is back to how it started.";
         return RedirectToAction(nameof(Index));
     }
+
+    // Shown in place of a bare error, for example when an address does not
+    // exist. Program.cs sends those requests here with the status code.
+    public IActionResult StatusPage(int id)
+    {
+        return View(id);
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

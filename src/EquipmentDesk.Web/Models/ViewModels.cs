@@ -17,8 +17,8 @@ public class EquipmentListViewModel
 {
     public required DateOnly Today { get; init; }
 
-    /// <summary>The filter in use, or an empty string for all items.</summary>
-    public required string Status { get; init; }
+    /// <summary>The filter, search and sort order in use.</summary>
+    public required ListQuery Query { get; init; }
     public required int Total { get; init; }
     public required IReadOnlyList<Item> Items { get; init; }
 }

@@ -14,28 +14,19 @@ public class EquipmentController : Controller
         _store = store;
     }
 
-    // /Equipment, or /Equipment?status=Overdue
-    public async Task<IActionResult> Index(string? status)
+    // /Equipment, or for example /Equipment?status=Overdue&q=laptop&sort=due&dir=desc
+    public async Task<IActionResult> Index(string? status, string? q, string? sort, string? dir)
     {
         var today = _store.Today;
         var all = await _store.AllAsync();
-
-        // An overdue item is still on loan, so "On loan" includes it.
-        IEnumerable<Item> shown = status switch
-        {
-            "Available" => all.Where(i => i.Status == ItemStatus.Available),
-            "OnLoan" => all.Where(i => i.Status == ItemStatus.OnLoan),
-            "Overdue" => all.Where(i => i.IsOverdue(today)),
-            "InRepair" => all.Where(i => i.Status == ItemStatus.InRepair),
-            _ => all,
-        };
+        var query = ItemList.Clean(status, q, sort, dir);
 
         var model = new EquipmentListViewModel
         {
             Today = today,
-            Status = status is "Available" or "OnLoan" or "Overdue" or "InRepair" ? status : "",
+            Query = query,
             Total = all.Count,
-            Items = shown.ToList(),
+            Items = ItemList.Apply(all, query, today),
         };
         return View(model);
     }

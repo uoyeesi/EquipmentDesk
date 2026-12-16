@@ -1,0 +1,21 @@
+﻿@model int
+@{
+    var missing = Model == 404;
+    ViewData["Title"] = missing ? "Page not found" : "Something went wrong";
+}
+
+<div class="lost">
+    <h1>@(missing ? "That page is not here" : "That did not work")</h1>
+    @if (missing)
+    {
+        <p class="lead">The address may be mistyped, or the item may have been removed.</p>
+    }
+    else
+    {
+        <p class="lead">The request could not be carried out. Go back and try again, or start from one of these.</p>
+    }
+    <div class="actions">
+        <a class="button" asp-controller="Equipment" asp-action="Index">See the equipment</a>
+        <a class="button quiet" asp-controller="Home" asp-action="Index">Go to the dashboard</a>
+    </div>
+</div>

@@ -1,16 +1,44 @@
-﻿@model EquipmentDesk.Web.Models.EquipmentListViewModel
+﻿@using EquipmentDesk.Core
+@model EquipmentDesk.Web.Models.EquipmentListViewModel
 @{
     ViewData["Title"] = "Equipment";
+    var query = Model.Query;
     var filters = new[]
     {
+        new { Value = "", Label = "All" },
         new { Value = "Available", Label = "Available" },
         new { Value = "OnLoan", Label = "On loan" },
         new { Value = "Overdue", Label = "Overdue" },
         new { Value = "InRepair", Label = "In repair" },
     };
-    var summary = Model.Status == ""
-        ? $"Showing all {Model.Total} items."
-        : $"Showing {Model.Items.Count} of {Model.Total} items.";
+    var columns = new[]
+    {
+        new { Sort = "name", Label = "Item" },
+        new { Sort = "category", Label = "Category" },
+        new { Sort = "location", Label = "Kept in" },
+        new { Sort = "status", Label = "Status" },
+        new { Sort = "due", Label = "Due back" },
+    };
+    var narrowed = query.Status != "" || query.Search != "";
+    var summary = narrowed
+        ? $"Showing {Model.Items.Count} of {Model.Total} items."
+        : $"Showing all {Model.Total} items.";
+    var withoutSearch = Address(query with { Search = "" });
+    var everything = Address(new ListQuery());
+}
+@functions {
+    // The address of this list with the given settings. A setting left at its
+    // default is left out, so the plain list keeps a plain address.
+    private string Address(ListQuery list)
+    {
+        return Url.Action("Index", "Equipment", new
+        {
+            status = list.Status == "" ? null : list.Status,
+            q = list.Search == "" ? null : list.Search,
+            sort = list.Sort == "name" ? null : list.Sort,
+            dir = list.Descending ? "desc" : null,
+        })!;
+    }
 }
 
 <div class="page-head">
@@ -21,24 +49,65 @@
     <a class="button" asp-action="Create">Add equipment</a>
 </div>
 
+<form class="search" method="get" asp-action="Index" role="search">
+    @if (query.Status != "")
+    {
+        <input type="hidden" name="status" value="@query.Status" />
+    }
+    @if (query.Sort != "name")
+    {
+        <input type="hidden" name="sort" value="@query.Sort" />
+    }
+    @if (query.Descending)
+    {
+        <input type="hidden" name="dir" value="desc" />
+    }
+    <label class="visually-hidden" for="q">Search equipment</label>
+    <input type="search" id="q" name="q" value="@query.Search" maxlength="60" placeholder="Search by name, place or borrower" />
+    <button type="submit" class="button quiet">Search</button>
+    @if (query.Search != "")
+    {
+        <a href="@withoutSearch">Clear</a>
+    }
+</form>
+
 <ul class="filters">
-    <li><a asp-action="Index" aria-current="@(Model.Status == "" ? "true" : null)">All</a></li>
     @foreach (var filter in filters)
     {
-        <li><a asp-action="Index" asp-route-status="@filter.Value" aria-current="@(filter.Value == Model.Status ? "true" : null)">@filter.Label</a></li>
+        var address = Address(query with { Status = filter.Value });
+        <li><a href="@address" aria-current="@(filter.Value == query.Status ? "true" : null)">@filter.Label</a></li>
     }
 </ul>
 
 @if (Model.Items.Count == 0)
 {
-    <div class="panel empty"><p>Nothing matches that filter.</p></div>
+    <div class="panel empty">
+        <p>Nothing matches. <a href="@everything">Show everything</a></p>
+    </div>
 }
 else
 {
     <div class="panel">
         <table class="data wide pics">
             <thead>
-                <tr><th>Item</th><th>Category</th><th>Kept in</th><th>Status</th><th>Due back</th></tr>
+                <tr>
+                    @foreach (var column in columns)
+                    {
+                        // Choosing the column already in use turns the order round.
+                        var sorted = query.Sort == column.Sort;
+                        var address = Address(query with { Sort = column.Sort, Descending = sorted && !query.Descending });
+                        var direction = sorted ? (query.Descending ? "descending" : "ascending") : null;
+                        <th aria-sort="@direction">
+                            <a href="@address">
+                                @column.Label
+                                @if (sorted)
+                                {
+                                    <span class="arrow" aria-hidden="true">@(query.Descending ? "↓" : "↑")</span>
+                                }
+                            </a>
+                        </th>
+                    }
+                </tr>
             </thead>
             <tbody>
                 @foreach (var item in Model.Items)
