@@ -19,6 +19,7 @@ public class EquipmentDbContext : DbContext
         item.Property(i => i.Category).HasMaxLength(40).IsRequired();
         item.Property(i => i.Location).HasMaxLength(ItemRules.LocationMax).IsRequired();
         item.Property(i => i.Notes).HasMaxLength(ItemRules.NotesMax).IsRequired();
+        item.Property(i => i.Shape).HasMaxLength(20).IsRequired().HasDefaultValue(Catalog.DefaultShape);
 
         // Store the status as a word, so the table can be read by eye.
         item.Property(i => i.Status).HasConversion<string>().HasMaxLength(20);

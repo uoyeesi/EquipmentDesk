@@ -10,7 +10,7 @@ public static class ItemRules
     public const int LocationMax = 60;
     public const int NotesMax = 200;
 
-    public static Dictionary<string, string> Check(string? name, string? category, string? location, string? notes)
+    public static Dictionary<string, string> Check(string? name, string? category, string? location, string? notes, string? shape = null)
     {
         var errors = new Dictionary<string, string>();
         name = (name ?? "").Trim();
@@ -44,7 +44,10 @@ public static class ItemRules
         {
             errors["Notes"] = "Keep the notes to 200 characters or fewer.";
         }
-
+        if (!string.IsNullOrEmpty(shape) && !Catalog.IsShape(shape))
+        {
+            errors["Shape"] = "Choose a picture from the list.";
+        }
         return errors;
     }
 }

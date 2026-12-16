@@ -39,7 +39,19 @@ public class EquipmentStore
             .OrderBy(i => i.Name)
             .ToListAsync();
     }
+    /// <summary>Puts the demo back the way it started, with dates set from today.</summary>
+    public async Task ResetAsync()
+    {
+        await using var transaction = await _db.Database.BeginTransactionAsync();
 
+        await _db.Set<Loan>().ExecuteDeleteAsync();
+        await _db.Items.ExecuteDeleteAsync();
+
+        _db.Items.AddRange(DemoData.Create(Today));
+        await _db.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+    }
     /// <summary>One item with its loans, or null if there is no such item.</summary>
     public async Task<Item?> FindAsync(int id)
     {

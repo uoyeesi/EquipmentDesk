@@ -16,19 +16,25 @@
     <a class="button quiet" asp-action="Edit" asp-route-id="@item.Id">Edit details</a>
 </div>
 
-<div class="panel">
-    <dl class="facts">
-        <div><dt>Category</dt><dd>@item.Category</dd></div>
-        <div><dt>Kept in</dt><dd>@item.Location</dd></div>
-        @if (loan is not null)
-        {
-            <div><dt>On loan to</dt><dd>@loan.Team</dd></div>
-            <div><dt>Due back</dt><dd>@Show.Date(loan.DueBack), @Show.Due(loan.DueBack, Model.Today)</dd></div>
-        }
-        <div><dt>Notes</dt><dd>@(item.Notes == "" ? "None" : item.Notes)</dd></div>
-    </dl>
+<div class="overview">
+    <div class="panel">
+        <dl class="facts">
+            <div><dt>Category</dt><dd>@item.Category</dd></div>
+            <div><dt>Kept in</dt><dd>@item.Location</dd></div>
+            @if (loan is not null)
+            {
+                <div><dt>On loan to</dt><dd>@loan.Team</dd></div>
+                <div><dt>Due back</dt><dd>@Show.Date(loan.DueBack), @Show.Due(loan.DueBack, Model.Today)</dd></div>
+            }
+            <div><dt>Notes</dt><dd>@(item.Notes == "" ? "None" : item.Notes)</dd></div>
+        </dl>
+    </div>
+    <figure class="panel picture">
+        <canvas class="viewer" data-shape="@item.Shape" tabindex="0" role="img" aria-label="A 3D picture of a @(Catalog.ShapeLabel(item.Shape).ToLowerInvariant()). Drag it, or use the arrow keys, to turn it."></canvas>
+        <figcaption>Drag to turn it</figcaption>
+    </figure>
 </div>
-
+</div>
 @if (item.Status == ItemStatus.Available)
 {
     <h2>Check it out</h2>
@@ -97,4 +103,8 @@ else
             </tbody>
         </table>
     </div>
+}
+
+@section Scripts {
+    <script src="~/js/viewer.js" asp-append-version="true"></script>
 }

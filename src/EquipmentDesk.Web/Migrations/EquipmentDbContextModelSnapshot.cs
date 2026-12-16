@@ -15,7 +15,7 @@ partial class EquipmentDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215023908_InitialCreate";
+    public override string LastMigrationId => "20261216012538_AddItemShape";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -47,6 +47,13 @@ partial class EquipmentDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(200)
                     .HasColumnType("TEXT");
+
+                b.Property<string>("Shape")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT")
+                    .HasDefaultValue("box");
 
                 b.Property<string>("Status")
                     .IsRequired()

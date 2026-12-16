@@ -38,7 +38,14 @@ public class HomeController : Controller
         };
         return View(model);
     }
-
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reset()
+    {
+        await _store.ResetAsync();
+        TempData["Notice"] = "The demo data is back to how it started.";
+        return RedirectToAction(nameof(Index));
+    }
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

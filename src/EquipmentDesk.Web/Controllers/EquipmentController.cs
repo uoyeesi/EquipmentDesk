@@ -50,12 +50,7 @@ public class EquipmentController : Controller
         }
 
         var today = _store.Today;
-        return View(new DetailsViewModel
-        {
-            Today = today,
-            Item = item,
-            Loan = new LoanForm { DueBack = today.AddDays(7) },
-        });
+        return View("Form", new ItemFormViewModel { Shape = Catalog.DefaultShape });
     }
 
     // The empty form.
@@ -76,7 +71,7 @@ public class EquipmentController : Controller
             return View("Form", form);
         }
 
-        var item = new Item(form.Name!, form.Category!, form.Location!, form.Notes ?? "");
+        var item = new Item(form.Name!, form.Category!, form.Location!, form.Notes ?? "", form.Shape ?? Catalog.DefaultShape);
         await _store.AddAsync(item);
 
         TempData["Notice"] = $"“{item.Name}” was added.";
@@ -98,6 +93,7 @@ public class EquipmentController : Controller
             Category = item.Category,
             Location = item.Location,
             Notes = item.Notes,
+            Shape = item.Shape,
         });
     }
 
@@ -117,7 +113,7 @@ public class EquipmentController : Controller
             return View("Form", form);
         }
 
-        item.Update(form.Name!, form.Category!, form.Location!, form.Notes ?? "");
+        item.Update(form.Name!, form.Category!, form.Location!, form.Notes ?? "", form.Shape);
         await _store.SaveAsync();
 
         TempData["Notice"] = "Your changes were saved.";
@@ -222,7 +218,7 @@ public class EquipmentController : Controller
     // which is where the form looks for them.
     private bool Check(ItemFormViewModel form)
     {
-        foreach (var (field, message) in ItemRules.Check(form.Name, form.Category, form.Location, form.Notes))
+        foreach (var (field, message) in ItemRules.Check(form.Name, form.Category, form.Location, form.Notes, form.Shape))
         {
             ModelState.AddModelError(field, message);
         }

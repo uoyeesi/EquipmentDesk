@@ -37,6 +37,15 @@ else
             <span asp-validation-for="Location" id="Location-error"></span>
         </div>
         <div class="field">
+            <label asp-for="Shape">Picture</label>
+            <span class="hint" id="Shape-hint">The 3D picture shown with this item.</span>
+            <select asp-for="Shape" asp-items='new SelectList(Catalog.Shapes, "Key", "Label")' aria-describedby="Shape-hint Shape-error"></select>
+            <span asp-validation-for="Shape" id="Shape-error"></span>
+        </div>
+        <figure class="panel picture preview">
+            <canvas class="viewer" data-shape="@(Model.Shape ?? Catalog.DefaultShape)" data-follows="#Shape" tabindex="0" role="img" aria-label="A 3D picture of the kind chosen above. Drag it, or use the arrow keys, to turn it."></canvas>
+        </figure>
+        <div class="field">
             <label asp-for="Notes">Notes</label>
             <span class="hint" id="Notes-hint">Optional. Up to 200 characters.</span>
             <textarea asp-for="Notes" rows="3" maxlength="200" aria-describedby="Notes-hint Notes-error"></textarea>
@@ -55,3 +64,7 @@ else
         </div>
     </form>
 </div>
+
+@section Scripts {
+    <script src="~/js/viewer.js" asp-append-version="true"></script>
+}

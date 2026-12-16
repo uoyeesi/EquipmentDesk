@@ -16,14 +16,17 @@ public class Item
         Category = "";
         Location = "";
         Notes = "";
+        Shape = Catalog.DefaultShape;
+
     }
 
-    public Item(string name, string category, string location, string notes = "")
+    public Item(string name, string category, string location, string notes = "", string shape = Catalog.DefaultShape)
     {
         Name = name.Trim();
         Category = category;
         Location = location.Trim();
         Notes = notes.Trim();
+        Shape = Catalog.IsShape(shape) ? shape : Catalog.DefaultShape;
         Status = ItemStatus.Available;
     }
 
@@ -32,6 +35,7 @@ public class Item
     public string Category { get; private set; }
     public string Location { get; private set; }
     public string Notes { get; private set; }
+    public string Shape { get; private set; }
     public ItemStatus Status { get; private set; }
 
     /// <summary>Every loan this item has had, oldest first.</summary>
@@ -46,12 +50,16 @@ public class Item
         return Status == ItemStatus.OnLoan && CurrentLoan is { } loan && loan.DueBack < today;
     }
 
-    public void Update(string name, string category, string location, string notes)
+    public void Update(string name, string category, string location, string notes, string? shape = null)
     {
         Name = name.Trim();
         Category = category;
         Location = location.Trim();
         Notes = notes.Trim();
+        if (shape is not null)
+        {
+            Shape = Catalog.IsShape(shape) ? shape : Catalog.DefaultShape;
+        }
     }
 
     /// <summary>Lends the item out. Returns false, and changes nothing, if that is not allowed.</summary>

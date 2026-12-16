@@ -558,3 +558,63 @@ h2 {
         padding-top: 0;
     }
 }
+
+/* 3D pictures ------------------------------------------------------------- */
+
+/* The facts about an item, with its picture beside them */
+.overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    gap: 1rem;
+    align-items: start;
+}
+
+.picture {
+    margin: 0;
+    overflow: hidden;
+}
+
+.viewer {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+    .viewer:active {
+        cursor: grabbing;
+    }
+
+    .viewer:focus-visible {
+        outline-offset: -3px;
+    }
+
+.picture figcaption {
+    padding: 0.45rem 0.75rem 0.55rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+/* A browser that cannot draw 3D simply goes without the picture. */
+.picture:has(.viewer[data-viewer="unsupported"]) {
+    display: none;
+}
+
+.picture.preview {
+    max-width: 16rem;
+    margin: -0.5rem 0 1.25rem;
+}
+
+@media (max-width: 47.99rem) {
+    .overview {
+        grid-template-columns: 1fr;
+    }
+
+        .overview .picture {
+            order: -1;
+            max-width: 22rem;
+        }
+}
