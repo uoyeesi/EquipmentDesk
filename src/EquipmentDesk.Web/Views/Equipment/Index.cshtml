@@ -36,7 +36,7 @@
 else
 {
     <div class="panel">
-        <table class="data wide">
+        <table class="data wide pics">
             <thead>
                 <tr><th>Item</th><th>Category</th><th>Kept in</th><th>Status</th><th>Due back</th></tr>
             </thead>
@@ -45,7 +45,7 @@ else
                 {
                     var loan = item.CurrentLoan;
                     <tr>
-                        <td class="name"><a asp-action="Details" asp-route-id="@item.Id">@item.Name</a></td>
+                        <td class="name"><span class="with-thumb"><canvas class="thumb" data-thumb="@item.Shape" aria-hidden="true"></canvas><a asp-action="Details" asp-route-id="@item.Id">@item.Name</a></span></td>
                         <td>@item.Category</td>
                         <td>@item.Location</td>
                         <td><span class="status status-@(Show.StatusKey(item, Model.Today))">@Show.Status(item, Model.Today)</span></td>
@@ -68,3 +68,7 @@ else
 <form class="actions" method="post" asp-action="Reset">
     <button type="submit" class="button quiet">Reset the demo data</button>
 </form>
+
+@section Scripts {
+    <script src="~/js/viewer.js" asp-append-version="true"></script>
+}

@@ -618,3 +618,24 @@ h2 {
             max-width: 22rem;
         }
 }
+/* A small still picture beside a name in a table */
+.with-thumb {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.thumb {
+    flex: none;
+    width: 4rem;
+    height: 3rem;
+}
+
+    .thumb[data-viewer="unsupported"] {
+        display: none;
+    }
+
+/* In a table with pictures, line the text up with the middle of each picture. */
+.data.pics td {
+    vertical-align: middle;
+}
