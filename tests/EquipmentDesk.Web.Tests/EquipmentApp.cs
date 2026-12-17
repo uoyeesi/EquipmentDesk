@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Hosting;
+﻿using System.Net;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
@@ -9,8 +10,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace EquipmentDesk.Web.Tests;
 
 /// <summary>
-/// Starts the real app in memory for one test class: the same pages, routing
-/// and database code, with two things swapped. The database is a throwaway
+/// Starts the real app in memory for one test class: the same pages, routing,
+/// sign-in and database code, with two things swapped. The database is a throwaway
 /// file, and the date is fixed, so results do not depend on the day the tests run.
 /// </summary>
 public class EquipmentApp : WebApplicationFactory<Program>
@@ -21,15 +22,24 @@ public class EquipmentApp : WebApplicationFactory<Program>
     private readonly string _databasePath =
         Path.Combine(Path.GetTempPath(), $"equipmentdesk-tests-{Guid.NewGuid():N}.db");
 
+    /// <summary>The settings this copy of the app starts with. A subclass can add to them.</summary>
+    protected virtual Dictionary<string, string?> Settings()
+    {
+        return new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:Equipment"] = $"Data Source={_databasePath}",
+        };
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        var connection = $"Data Source={_databasePath}";
-        builder.UseSetting("ConnectionStrings:Equipment", connection);
-        builder.ConfigureAppConfiguration((_, configuration) =>
-            configuration.AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:Equipment"] = connection,
-            }));
+        var settings = Settings();
+        foreach (var (key, value) in settings)
+        {
+            builder.UseSetting(key, value);
+        }
+
+        builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(settings));
 
         builder.ConfigureTestServices(services =>
         {
@@ -49,6 +59,15 @@ public class EquipmentApp : WebApplicationFactory<Program>
             BaseAddress = new Uri("https://localhost"),
             AllowAutoRedirect = false,
         });
+    }
+
+    /// <summary>A browser that has just registered a new sign-in, and so is signed in.</summary>
+    public async Task<HttpClient> SignedInBrowser()
+    {
+        var browser = Browser();
+        var response = await browser.Register(Pages.NewName());
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        return browser;
     }
 
     protected override void Dispose(bool disposing)
@@ -88,5 +107,16 @@ public class EquipmentApp : WebApplicationFactory<Program>
         public override DateTimeOffset GetUtcNow() => _now;
 
         public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+    }
+}
+
+/// <summary>The same app with registration closed in its settings.</summary>
+public class ClosedEquipmentApp : EquipmentApp
+{
+    protected override Dictionary<string, string?> Settings()
+    {
+        var settings = base.Settings();
+        settings["SignIn:AllowRegistration"] = "false";
+        return settings;
     }
 }

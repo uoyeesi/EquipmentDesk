@@ -1,9 +1,15 @@
 ﻿using EquipmentDesk.Core;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace EquipmentDesk.Web.Data;
 
-public class EquipmentDbContext : DbContext
+/// <summary>
+/// The equipment and its loans, and the sign-in tables that ASP.NET Core
+/// Identity adds (AspNetUsers and the rest). The AddSignIn migration made those.
+/// </summary>
+public class EquipmentDbContext : IdentityDbContext<IdentityUser>
 {
     public EquipmentDbContext(DbContextOptions<EquipmentDbContext> options) : base(options)
     {
@@ -13,6 +19,9 @@ public class EquipmentDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Identity's tables first: it sets up their keys and indexes itself.
+        base.OnModelCreating(modelBuilder);
+
         var item = modelBuilder.Entity<Item>();
         item.ToTable("Items");
         item.Property(i => i.Name).HasMaxLength(ItemRules.NameMax).IsRequired();

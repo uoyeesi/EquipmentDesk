@@ -3,14 +3,28 @@ using Xunit;
 
 namespace EquipmentDesk.Web.Tests;
 
-/// <summary>Pages that only show things. These tests change nothing, so they share one copy of the demo data.</summary>
-public class ReadingPagesTests : IClassFixture<EquipmentApp>
+/// <summary>
+/// Pages that only show things. These tests change nothing, so they share one
+/// copy of the demo data. Each test signs in first, with a sign-in of its own.
+/// </summary>
+public class ReadingPagesTests : IClassFixture<EquipmentApp>, IAsyncLifetime
 {
-    private readonly HttpClient _browser;
+    private readonly EquipmentApp _app;
+    private HttpClient _browser = null!;
 
     public ReadingPagesTests(EquipmentApp app)
     {
-        _browser = app.Browser();
+        _app = app;
+    }
+
+    public async Task InitializeAsync()
+    {
+        _browser = await _app.SignedInBrowser();
+    }
+
+    public Task DisposeAsync()
+    {
+        return Task.CompletedTask;
     }
 
     [Fact]

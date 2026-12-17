@@ -1,0 +1,41 @@
+@model EquipmentDesk.Web.Models.LoginForm
+@{
+    ViewData["Title"] = "Sign in";
+    var problem = ViewData["Problem"] as string;
+    var canRegister = ViewData["CanRegister"] as bool? ?? false;
+}
+
+<div class="entry">
+    <h1>Sign in</h1>
+    <p class="lead">Sign in to see the equipment and lend it out.</p>
+    @if (problem is not null)
+    {
+        <p class="problem" role="alert">@problem</p>
+    }
+
+    <div class="panel">
+        <form class="form" asp-controller="Account" asp-action="Login" method="post">
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div class="field">
+                <label asp-for="Name">Name</label>
+                <input asp-for="Name" type="text" maxlength="60" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus />
+            </div>
+            <div class="field">
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password" type="password" maxlength="200" autocomplete="current-password" />
+            </div>
+            <div class="check">
+                <input asp-for="Remember" type="checkbox" />
+                <label asp-for="Remember">Keep me signed in on this computer</label>
+            </div>
+            <div class="actions">
+                <button type="submit" class="button">Sign in</button>
+            </div>
+        </form>
+    </div>
+
+    @if (canRegister)
+    {
+        <p class="note">No sign-in yet? <a asp-controller="Account" asp-action="Register">Register</a>.</p>
+    }
+</div>

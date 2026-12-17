@@ -6,6 +6,10 @@
         return string.Equals(current, controller, StringComparison.OrdinalIgnoreCase) ? "page" : null;
     }
 }
+@{
+    // Someone not signed in sees only the sign-in pages, so they get no menu.
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,11 +22,23 @@
     <div class="shell">
         <header class="side">
             <a class="brand" asp-controller="Home" asp-action="Index">Equipment desk</a>
-            <nav class="route" aria-label="Main">
-                <a class="stop" asp-controller="Home" asp-action="Index" aria-current="@Current("Home")">Dashboard</a>
-                <a class="stop" asp-controller="Equipment" asp-action="Index" aria-current="@Current("Equipment")">Equipment</a>
-            </nav>
-            <p class="side-note">Demo data. Everything here is made up.</p>
+            @if (signedIn)
+            {
+                <nav class="route" aria-label="Main">
+                    <a class="stop" asp-controller="Home" asp-action="Index" aria-current="@Current("Home")">Dashboard</a>
+                    <a class="stop" asp-controller="Equipment" asp-action="Index" aria-current="@Current("Equipment")">Equipment</a>
+                </nav>
+            }
+            <div class="side-foot">
+                @if (signedIn)
+                {
+                    <form class="who" asp-controller="Account" asp-action="Logout" method="post">
+                        <span>Signed in as <strong>@(User.Identity?.Name)</strong></span>
+                        <button type="submit" class="link">Sign out</button>
+                    </form>
+                }
+                <p class="side-note">Demo data. Everything here is made up.</p>
+            </div>
         </header>
         <main class="content">
             @if (TempData["Notice"] is string notice)

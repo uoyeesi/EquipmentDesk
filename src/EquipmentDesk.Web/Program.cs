@@ -1,4 +1,6 @@
+using EquipmentDesk.Web.Controllers;
 using EquipmentDesk.Web.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +14,39 @@ builder.Services.AddDbContext<EquipmentDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Equipment") ?? $"Data Source={databasePath}"));
 builder.Services.AddScoped<EquipmentStore>();
 builder.Services.AddSingleton(TimeProvider.System);
+
+// Sign-in, through ASP.NET Core Identity. It keeps the sign-ins in the same
+// database, stores passwords as slow hashes, and counts wrong tries.
+builder.Services
+    .AddIdentity<IdentityUser, IdentityRole>(options =>
+    {
+        // Length is the only password rule. Rules about digits, capitals and
+        // symbols make passwords harder to remember, not harder to guess.
+        options.Password.RequiredLength = AccountController.PasswordMin;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequiredUniqueChars = 1;
+
+        // Five wrong passwords in a row lock that sign-in for 15 minutes.
+        options.Lockout.AllowedForNewUsers = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    })
+    .AddEntityFrameworkStores<EquipmentDbContext>();
+
+// The sign-in cookie. Identity already makes it unreadable to scripts and
+// unsendable from other sites; this names it and points it at our pages.
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "EquipmentDesk.SignIn";
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/Login";
+    options.ExpireTimeSpan = TimeSpan.FromDays(14);
+    options.SlidingExpiration = true;
+});
 
 var app = builder.Build();
 
@@ -35,14 +70,21 @@ app.UseStatusCodePagesWithReExecute("/Home/StatusPage/{0}");
 app.UseHttpsRedirection();
 app.UseRouting();
 
+// Who is signed in, then whether they may see the page. In that order.
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 
+// Every page needs someone signed in, except the few marked [AllowAnonymous]:
+// signing in, registering, and the pages for errors and missing addresses.
+// The stylesheet and the 3D viewer are not affected, because they are served
+// by MapStaticAssets above, not by a controller.
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+    .WithStaticAssets()
+    .RequireAuthorization();
 
 app.Run();
 

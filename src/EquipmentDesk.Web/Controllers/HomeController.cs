@@ -2,10 +2,13 @@ using System.Diagnostics;
 using EquipmentDesk.Core;
 using EquipmentDesk.Web.Data;
 using EquipmentDesk.Web.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EquipmentDesk.Web.Controllers;
 
+// Every page here needs someone signed in. Program.cs sets that for all
+// controllers at once, so no page can be left open by forgetting an attribute.
 public class HomeController : Controller
 {
     private readonly EquipmentStore _store;
@@ -50,11 +53,14 @@ public class HomeController : Controller
 
     // Shown in place of a bare error, for example when an address does not
     // exist. Program.cs sends those requests here with the status code.
+    // Open to everyone, so a mistyped address is explained even before signing in.
+    [AllowAnonymous]
     public IActionResult StatusPage(int id)
     {
         return View(id);
     }
 
+    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

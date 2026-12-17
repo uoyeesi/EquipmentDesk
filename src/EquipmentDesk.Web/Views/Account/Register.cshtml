@@ -1,0 +1,44 @@
+@model EquipmentDesk.Web.Models.RegisterForm
+@{
+    ViewData["Title"] = "Register";
+    var problems = ViewData.ModelState.ErrorCount;
+}
+
+<div class="entry">
+    <h1>Register</h1>
+    @if (problems > 0)
+    {
+        <p class="lead" role="alert">Nothing was saved. @(problems == 1 ? "Fix the marked field" : "Fix the marked fields") and try again.</p>
+    }
+    else
+    {
+        <p class="lead">Choose a name and a password for signing in to the equipment desk.</p>
+    }
+
+    <div class="panel">
+        <form class="form" asp-controller="Account" asp-action="Register" method="post">
+            <div class="field">
+                <label asp-for="Name">Name</label>
+                <span class="hint" id="Name-hint">3 to 30 letters or numbers. These marks may be used too: <span class="marks">- . _ @@ +</span></span>
+                <input asp-for="Name" type="text" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="Name-hint Name-error" />
+                <span asp-validation-for="Name" id="Name-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Password">Password</label>
+                <span class="hint" id="Password-hint">At least 10 characters. A few words in a row work well.</span>
+                <input asp-for="Password" type="password" maxlength="200" autocomplete="new-password" aria-describedby="Password-hint Password-error" />
+                <span asp-validation-for="Password" id="Password-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Again">Password, once more</label>
+                <input asp-for="Again" type="password" maxlength="200" autocomplete="new-password" aria-describedby="Again-error" />
+                <span asp-validation-for="Again" id="Again-error"></span>
+            </div>
+            <div class="actions">
+                <button type="submit" class="button">Register</button>
+            </div>
+        </form>
+    </div>
+
+    <p class="note">Registered already? <a asp-controller="Account" asp-action="Login">Sign in</a>.</p>
+</div>
